@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XiaoZhi - ASR Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --border: #2a2a2a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Mic Button */
+        .mic-container {
+            margin: 40px 0;
+        }
+
+        .mic-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .mic-button.recording {
+            background: linear-gradient(135deg, var(--danger), #f97316);
+            animation: pulse 1.5s infinite;
+        }
+
+        .mic-button svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .mic-hint {
+            margin-top: 16px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .mic-hint.recording {
+            color: var(--danger);
+        }
+
+        /* Waveform */
+        .waveform {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 30px 0;
+        }
+
+        .waveform .bar {
+            width: 4px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .waveform.active .bar {
+            animation: wave 0.5s ease-in-out infinite;
+        }
+
+        .waveform .bar:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .waveform .bar:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .waveform .bar:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .waveform .bar:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .waveform .bar:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .waveform .bar:nth-child(6) {
+            animation-delay: 0.3s;
+        }
+
+        .waveform .bar:nth-child(7) {
+            animation-delay: 0.2s;
+        }
+
+        .waveform .bar:nth-child(8) {
+            animation-delay: 0.1s;
+        }
+
+        .waveform .bar:nth-child(9) {
+            animation-delay: 0s;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                height: 10px;
+            }
+
+            50% {
+                height: 50px;
+            }
+        }
+
+        /* Transcription */
+        .transcription-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 100px;
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .transcription-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .transcription-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            min-height: 60px;
+        }
+
+        .transcription-text.placeholder {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Status */
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+        }
+
+        .status-dot.error {
+            background: var(--danger);
+        }
+
+        /* Settings */
+        .settings {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .setting-row label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .setting-row select {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Log */
+        .log-container {
+            margin-top: 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+            display: none;
+        }
+
+        .log-container.show {
+            display: block;
+        }
+
+        .log-entry {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .log-entry.error {
+            color: var(--danger);
+        }
+
+        .log-entry.success {
+            color: var(--success);
+        }
+
+        .toggle-log {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        .toggle-log:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>🎤 ASR Demo</h1>
+                <p>Nhấn nút mic để bắt đầu ghi âm</p>
+            </div>
+
+            <div class="mic-container">
+                <button class="mic-button" id="micButton" onclick="toggleRecording()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                    </svg>
+                </button>
+                <p class="mic-hint" id="micHint">Nhấn để ghi âm</p>
+            </div>
+
+            <div class="waveform" id="waveform">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+
+            <div class="transcription-box">
+                <div class="transcription-label">Kết quả nhận dạng</div>
+                <div class="transcription-text placeholder" id="transcription">
+                    Chưa có nội dung...
+                </div>
+            </div>
+
+            <div class="status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Đang kết nối...</span>
+            </div>
+
+            <div class="settings">
+                <div class="setting-row">
+                    <label>Ngôn ngữ</label>
+                    <select id="language" onchange="updateConfig()">
+                        <option value="vi" selected>Tiếng Việt</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="toggle-log" onclick="toggleLog()">Hiện/Ẩn Log</button>
+
+            <div class="log-container" id="logContainer">
+                <!-- Log entries will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection
+        let ws = null;
+        let isRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        // DOM elements
+        const micButton = document.getElementById('micButton');
+        const micHint = document.getElementById('micHint');
+        const waveform = document.getElementById('waveform');
+        const transcription = document.getElementById('transcription');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const logContainer = document.getElementById('logContainer');
+
+        // Connect to WebSocket
+        function connect() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+
+            log(`Connecting to ${wsUrl}...`);
+
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                log('Connected!', 'success');
+                statusDot.classList.add('connected');
+                statusText.textContent = 'Đã kết nối';
+                updateConfig();
+            };
+
+            ws.onclose = () => {
+                log('Disconnected', 'error');
+                statusDot.classList.remove('connected');
+                statusDot.classList.add('error');
+                statusText.textContent = 'Mất kết nối';
+                // Reconnect after 3 seconds
+                setTimeout(connect, 3000);
+            };
+
+            ws.onerror = (error) => {
+                log(`WebSocket error: ${error}`, 'error');
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+        }
+
+        // Handle incoming messages
+        function handleMessage(data) {
+            log(`Received: ${data.type}`);
+
+            switch (data.type) {
+                case 'transcription':
+                    transcription.textContent = data.text;
+                    transcription.classList.remove('placeholder');
+                    log(`Transcription: ${data.text}`, 'success');
+                    break;
+
+                case 'status':
+                    log(`Status: ${data.status}`);
+                    break;
+
+                case 'error':
+                    log(`Error: ${data.message}`, 'error');
+                    transcription.textContent = `Lỗi: ${data.message}`;
+                    break;
+
+                case 'llm_chunk':
+                    // Ignore LLM for now
+                    break;
+
+                case 'audio_response':
+                    // Ignore audio for now
+                    break;
+            }
+        }
+
+        // Toggle recording
+        async function toggleRecording() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                await startRecording();
+            }
+        }
+
+        // Start recording
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        channelCount: 1,
+                        sampleRate: 16000,
+                    }
+                });
+
+                mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'audio/webm;codecs=opus'
+                });
+
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    // Convert to WAV and send
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    await sendAudio(audioBlob);
+
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                // Start recording
+                mediaRecorder.start(100); // Collect data every 100ms
+
+                // Send start listening message
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'start_listening' }));
+                }
+
+                isRecording = true;
+                micButton.classList.add('recording');
+                micHint.textContent = 'Nhấn để dừng...';
+                micHint.classList.add('recording');
+                waveform.classList.add('active');
+
+                log('Recording started');
+
+            } catch (error) {
+                log(`Microphone error: ${error.message}`, 'error');
+                alert('Không thể truy cập microphone. Vui lòng cấp quyền.');
+            }
+        }
+
+        // Stop recording
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+
+            isRecording = false;
+            micButton.classList.remove('recording');
+            micHint.textContent = 'Nhấn để ghi âm';
+            micHint.classList.remove('recording');
+            waveform.classList.remove('active');
+
+            log('Recording stopped');
+        }
+
+        // Send audio to server
+        async function sendAudio(audioBlob) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                log('WebSocket not connected', 'error');
+                return;
+            }
+
+            try {
+                // Convert blob to base64
+                const arrayBuffer = await audioBlob.arrayBuffer();
+                const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+
+                // Send audio message
+                ws.send(JSON.stringify({
+                    type: 'audio',
+                    data: base64,
+                    format: 'webm',
+                    sample_rate: 16000
+                }));
+
+                // Send stop listening
+                ws.send(JSON.stringify({ type: 'stop_listening' }));
+
+                log(`Sent ${(arrayBuffer.byteLength / 1024).toFixed(1)} KB audio`);
+
+            } catch (error) {
+                log(`Send error: ${error.message}`, 'error');
+            }
+        }
+
+        // Update config
+        function updateConfig() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const language = document.getElementById('language').value;
+                ws.send(JSON.stringify({
+                    type: 'config',
+                    language: language
+                }));
+                log(`Language set to: ${language}`);
+            }
+        }
+
+        // Logging
+        function log(message, type = '') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            console.log(message);
+        }
+
+        function toggleLog() {
+            logContainer.classList.toggle('show');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            connect();
+        });
+    </script>
+</body>
+
+</html>

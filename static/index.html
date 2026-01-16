@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XiaoZhi Voice Assistant - Admin</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                </div>
+                <h1>XiaoZhi</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="providers">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/>
+                        <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/>
+                        <line x1="6" x2="6.01" y1="6" y2="6"/>
+                        <line x1="6" x2="6.01" y1="18" y2="18"/>
+                    </svg>
+                    <span>Providers</span>
+                </a>
+                <a href="#" class="nav-item" data-section="models">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="7.5 4.21 12 6.81 16.5 4.21"/>
+                        <polyline points="7.5 19.79 7.5 14.6 3 12"/>
+                        <polyline points="21 12 16.5 14.6 16.5 19.79"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" x2="12" y1="22.08" y2="12"/>
+                    </svg>
+                    <span>Models</span>
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Server Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Providers Section -->
+            <section id="section-providers" class="section active">
+                <header class="section-header">
+                    <div>
+                        <h2>LLM Providers</h2>
+                        <p>Manage your OpenAI-compatible LLM providers</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showAddProviderModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" x2="12" y1="5" y2="19"/>
+                            <line x1="5" x2="19" y1="12" y2="12"/>
+                        </svg>
+                        Add Provider
+                    </button>
+                </header>
+                <div class="card-grid" id="providers-list">
+                    <!-- Providers will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Models Section -->
+            <section id="section-models" class="section">
+                <header class="section-header">
+                    <div>
+                        <h2>Models</h2>
+                        <p>Available models from all providers</p>
+                    </div>
+                </header>
+                <div class="models-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Model ID</th>
+                                <th>Provider</th>
+                                <th>Default</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="models-list">
+                            <!-- Models will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="section-settings" class="section">
+                <header class="section-header">
+                    <div>
+                        <h2>Settings</h2>
+                        <p>Configure voice assistant settings</p>
+                    </div>
+                </header>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="setting-asr-model">ASR Model Size</label>
+                        <select id="setting-asr-model" class="form-select">
+                            <option value="tiny">Tiny (fastest, least accurate)</option>
+                            <option value="base" selected>Base (recommended)</option>
+                            <option value="small">Small</option>
+                            <option value="medium">Medium</option>
+                            <option value="large-v3">Large V3 (slowest, most accurate)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-language">Default Language</label>
+                        <select id="setting-language" class="form-select">
+                            <option value="vi" selected>Vietnamese</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-tts-device">TTS Device</label>
+                        <select id="setting-tts-device" class="form-select">
+                            <option value="cuda" selected>CUDA (GPU)</option>
+                            <option value="cpu">CPU</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Provider Modal -->
+    <div class="modal" id="provider-modal">
+        <div class="modal-backdrop" onclick="closeProviderModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="provider-modal-title">Add Provider</h3>
+                <button class="btn-icon" onclick="closeProviderModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" x2="6" y1="6" y2="18"/>
+                        <line x1="6" x2="18" y1="6" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="provider-form" onsubmit="saveProvider(event)">
+                <input type="hidden" id="provider-id">
+                <div class="form-group">
+                    <label for="provider-name">Name</label>
+                    <input type="text" id="provider-name" class="form-input" placeholder="e.g., Ollama Local" required>
+                </div>
+                <div class="form-group">
+                    <label for="provider-url">Base URL</label>
+                    <input type="text" id="provider-url" class="form-input" placeholder="http://localhost:11434/v1" required>
+                </div>
+                <div class="form-group">
+                    <label for="provider-key">API Key (optional)</label>
+                    <input type="password" id="provider-key" class="form-input" placeholder="Leave empty for local providers">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="provider-active" checked>
+                        <span>Active</span>
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="testConnection()">Test Connection</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+            <div id="connection-result" class="connection-result hidden"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
