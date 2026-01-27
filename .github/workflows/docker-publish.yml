@@ -23,6 +23,16 @@ jobs:
       packages: write
 
     steps:
+      - name: Free Disk Space (Ubuntu)
+        uses: jlumbroso/free-disk-space@main
+        with:
+          # Các công cụ này chiếm rất nhiều dung lượng trên runner mặc định
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false # Giữ lại để tránh xóa các layer bạn đang build
       - name: Checkout repository
         uses: actions/checkout@v4
 
