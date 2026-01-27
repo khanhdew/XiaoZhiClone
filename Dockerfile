@@ -5,7 +5,9 @@ FROM nvidia/cuda:12.1.0-devel-ubuntu22.04
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    DEBIAN_FRONTEND=noninteractive
+    DEBIAN_FRONTEND=noninteractive \
+    # Ensure the virtualenv is the priority in the PATH
+    PATH="/opt/venv/bin:$PATH"
 
 # Install Python 3.11 and system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -16,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3.11 \
     python3.11-venv \
     python3.11-dev \
+    # We still need pip to bootstrap the venv
     python3-pip \
     ffmpeg \
     libsndfile1 \
@@ -26,21 +29,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# Set Python 3.11 as default
-RUN update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1 \
-    && update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1
-
-# Upgrade pip
-RUN python3.11 -m pip install --upgrade pip setuptools wheel
-
-# Create app directory
+# Set app directory
 WORKDIR /app
 
-# Copy requirements first for better caching
-COPY requirements.txt .
+# 1. Create the virtual environment FIRST
+RUN python3.11 -m venv /opt/venv
 
-# Install Python dependencies
-RUN python3.11 -m pip install --no-cache-dir -r requirements.txt
+# 2. Upgrade pip INSIDE the virtual environment
+# Using 'pip' now works because /opt/venv/bin is first in PATH
+RUN pip install --upgrade pip setuptools wheel
+
+# 3. Copy requirements and install
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY . .
@@ -55,5 +56,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# Run the application
-CMD ["python3.11", "main.py"]
+# 4. Run the application
+# Use "python" instead of "python3.11" to guarantee the venv version is used
+CMD ["python", "main.py"]
